@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão: Ética na Cibersegurança</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        const Icon = ({ name, size = 24, className = "" }) => {
+            useEffect(() => { if (window.lucide) window.lucide.createIcons(); }, [name]);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
+
+        const shuffleArray = (array) => {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        };
+
+        const scenariosData = [
+            {
+                id: 1,
+                title: "Dilema de Monitorização (Privacidade)",
+                context: "A direção da escola propõe instalar um software que monitoriza em tempo real todas as mensagens e pesquisas que os alunos fazem nos computadores escolares para prevenir o bullying.",
+                dilema: "Como equilibras a segurança com o direito à privacidade?",
+                options: [
+                    { level: 1, text: "Apoiar a medida a 100% sem avisar os alunos, pois a segurança do grupo está sempre acima de tudo.", feedback: "Nível 1: Vigilância Excessiva. Monitorização sem consentimento e informação viola a ética de privacidade básica.", points: 2 },
+                    { level: 2, text: "Aceitar a monitorização, mas apenas para os alunos que já se comportaram mal no passado.", feedback: "Nível 2: Discriminação. Criar regras parciais que violam a igualdade de tratamento não é uma prática ética justa.", points: 4 },
+                    { level: 3, text: "Apoiar a instalação, desde que os encarregados de educação assinem um termo de autorização genérico.", feedback: "Nível 3: Cuidado Básico. Obtiveste autorização, mas a monitorização invasiva contínua continua a criar atrito ético.", points: 6 },
+                    { level: 4, text: "Propor uma filtragem de conteúdos geral (bloqueio de sites) em vez de ler as mensagens privadas de cada aluno.", feedback: "Nível 4: Defensor Ativo. Encontraste um meio-termo que protege o ambiente sem violar a privacidade pessoal.", points: 8 },
+                    { level: 5, text: "Informar de forma clara sobre as regras de rede, monitorizar apenas metadados técnicos e focar as defesas na educação comportamental.", feedback: "Nível 5: Guardião da Ética. Cumpriste a transparência exigida pelo RGPD, equilibrando perfeitamente a segurança e os valores humanos.", points: 10 }
+                ]
+            },
+            {
+                id: 2,
+                title: "Descoberta de Vulnerabilidade (Hacking)",
+                context: "Um aluno com excelentes conhecimentos informáticos descobriu uma falha grave na rede da escola que permite alterar notas, mas não alterou nada e contou-te a ti confidencialmente.",
+                dilema: "Qual a melhor abordagem para este caso de 'Hacking'?",
+                options: [
+                    { level: 1, text: "Castigar gravemente o aluno por ter invadido e testado as defesas do sistema da escola sem autorização.", feedback: "Nível 1: Reação Punitiva. Ao punir o comportamento em vez de o orientar, podes empurrar o aluno para o hacking malicioso.", points: 2 },
+                    { level: 2, text: "Ignorar a situação e pedir ao aluno para não contar a ninguém para não criar pânico.", feedback: "Nível 2: Complacência de Risco. O silêncio deixa a vulnerabilidade aberta a ataques de terceiros verdadeiramente maliciosos.", points: 4 },
+                    { level: 3, text: "Pedir ao aluno para escrever como fez a invasão num documento e depois tentares tu corrigir a falha técnica.", feedback: "Nível 3: Amadorismo. Tentaste resolver de forma isolada sem envolver os canais competentes de cibersegurança.", points: 6 },
+                    { level: 4, text: "Reportar a falha imediatamente à equipa de TI da escola, elogiando a atitude responsável do aluno em não explorar o erro.",
+                      feedback: "Nível 4: Defensor Ativo. Encaminhaste o problema técnico de forma correta e valorizaste a integridade do estudante.", points: 8 },
+                    { level: 5, text: "Comunicar a falha à TI para correção e desafiar o aluno a colaborar com a escola como 'Hacker Ético' (White Hat), sob supervisão.",
+                      feedback: "Nível 5: Guardião da Ética. Canalizaste o talento do jovem para o bem comum, distinguindo a intenção construtiva da invasão criminosa.", points: 10 }
+                ]
+            },
+            {
+                id: 3,
+                title: "Cumprimento do RGPD (Minimização)",
+                context: "Tens de criar uma ficha de inscrição online para uma visita de estudo e pensas pedir dados como o número de identificação civil, morada completa, alergias e partido político dos pais.",
+                dilema: "Como deves agir de acordo com o princípio de minimização de dados do RGPD?",
+                options: [
+                    { level: 1, text: "Peço todos os dados possíveis. Mais vale ter informação a mais guardada do que precisar de alguma coisa a meio da viagem.", feedback: "Nível 1: Violação de Minimização. O RGPD proíbe a recolha de dados que não sejam estritamente necessários para a finalidade.", points: 2 },
+                    { level: 2, text: "Recolho tudo, mas coloco uma nota no formulário a dizer que os dados vão ser apagados logo após a visita.", feedback: "Nível 2: Falsa Conformidade. Mesmo com intenção de apagar, recolher dados excessivos ou sensíveis continua a ser ilegal.", points: 4 },
+                    { level: 3, text: "Recolho apenas os dados básicos e as alergias, enviando a tabela por e-mail a todos os pais para confirmarem.", feedback: "Nível 3: Falha de Confidencialidade. Ao enviar a lista por e-mail a todos, expuseste dados de saúde sensíveis a terceiros.", points: 6 },
+                    { level: 4, text: "Recolho estritamente o necessário (nome, contacto de emergência e alergias) e guardo numa plataforma escolar segura.", feedback: "Nível 4: Defensor Ativo. Respeitaste a privacidade minimizando a recolha ao essencial para a segurança da viagem.", points: 8 },
+                    { level: 5, text: "Recolho o mínimo essencial, asseguro o consentimento explícito para os dados de saúde e garanto a eliminação pós-evento.", feedback: "Nível 5: Guardião da Ética. Cumpriste na totalidade o RGPD e as boas práticas de conservação e proteção de dados.", points: 10 }
+                ]
+            },
+            {
+                id: 4,
+                title: "Uso Ético de Inteligência Artificial",
+                context: "Descobres que um aluno usou uma ferramenta de Inteligência Artificial Generativa para escrever uma composição de Português inteira, copiando-a sem fazer qualquer alteração ou menção.",
+                dilema: "Como abordas esta situação à luz dos direitos de autor e desenvolvimento de competências?",
+                options: [
+                    { level: 1, text: "Dou nota máxima. Se o texto está bem escrito e foi gerado de forma inovadora, o aluno merece o prémio.", feedback: "Nível 1: Cumplicidade de Plágio. Aceitar trabalho não autoral como próprio impede o desenvolvimento cognitivo do estudante.", points: 2 },
+                    { level: 2, text: "Chumbo o trabalho e proíbo totalmente o uso de computadores ou IA para qualquer atividade da disciplina.", feedback: "Nível 2: Tecnofobia. Proibir a tecnologia em vez de ensinar a usá-la não prepara os alunos para a realidade digital.", points: 4 },
+                    { level: 3, text: "Anulo o trabalho e digo ao aluno para fazer uma nova composição à mão na sala de aula.", feedback: "Nível 3: Reação Tradicional. Resolveste o plágio imediato, mas não educaste sobre o papel ético da IA na sociedade.", points: 6 },
+                    { level: 4, text: "Explico o conceito de integridade académica, anulo a avaliação e peço para repetir o trabalho indicando onde e como a IA foi usada.", feedback: "Nível 4: Defensor Ativo. Ensinaste o aluno a valorizar a autoria e a compreender a diferença entre apoio e substituição intelectual.", points: 8 },
+                    { level: 5, text: "Promovo um debate na turma sobre os limites da IA, e desafio-os a usar a ferramenta apenas para estruturar e validar ideias, citando as fontes.", feedback: "Nível 5: Guardião da Ética. Fomentaste o pensamento crítico e a transparência, integrando a tecnologia de forma ética e construtiva.", points: 10 }
+                ]
+            },
+            {
+                id: 5,
+                title: "Internet das Coisas (IoT) na Escola",
+                context: "A escola quer instalar sensores inteligentes de presença e câmaras IoT nas salas de aula para regular a climatização e monitorizar o comportamento.",
+                dilema: "Qual a principal consideração ética a ter com estes dispositivos?",
+                options: [
+                    { level: 1, text: "Instalar tudo sem restrições. A automatização é o futuro e a escola precisa de ser moderna a qualquer custo.", feedback: "Nível 1: Tecnocentrismo Cego. Ignoraste que câmaras IoT gravam dados biométricos e comportamentais sensíveis continuamente.", points: 2 },
+                    { level: 2, text: "Instalar apenas os sensores de temperatura e colocar as câmaras escondidas para apanhar os alunos em flagrante.", feedback: "Nível 2: Vigilância Ilícita. Câmaras ocultas violam gravemente os princípios básicos de transparência e consentimento.", points: 4 },
+                    { level: 3, text: "Instalar apenas se houver um aviso na porta a dizer que a sala está sob monitorização inteligente.", feedback: "Nível 3: Transparência Mínima. Cumpre formalmente a lei de aviso, mas não resolve o dilema de recolha excessiva de dados.", points: 6 },
+                    { level: 4, text: "Apoiar apenas os sensores de temperatura (que não identificam pessoas) e rejeitar a videovigilância contínua nas aulas.", feedback: "Nível 4: Defensor Ativo. Optaste pela minimização de riscos, aceitando a eficiência energética mas defendendo a privacidade.", points: 8 },
+                    { level: 5, text: "Exigir avaliações de impacto sobre a proteção de dados (DPIA), focar na recolha anónima e garantir o consentimento informado geral.", feedback: "Nível 5: Guardião da Ética. Protegeste ativamente o direito à privacidade dos menores perante a invasão de tecnologias emergentes.", points: 10 }
+                ]
+            },
+            {
+                id: 6,
+                title: "Citação e Utilização Legítima",
+                context: "Para um projeto escolar, um aluno usa várias fotografias e excertos de textos protegidos por direitos de autor encontrados na Internet sem colocar qualquer referência.",
+                dilema: "Como reages perante este uso de propriedade alheia?",
+                options: [
+                    { level: 1, text: "Ignoro. Na Internet tudo o que está público pode ser copiado livremente para fins escolares sem qualquer regra.", feedback: "Nível 1: Ignorância Legal. Os direitos de autor mantêm-se ativos mesmo no contexto escolar, exceto sob regras estritas de citação.", points: 2 },
+                    { level: 2, text: "Digo para ele mudar ligeiramente as cores das imagens com um editor para não parecer cópia.", feedback: "Nível 2: Incentivo à Fraude. Ensinar a contornar as leis de propriedade intelectual de forma oculta é uma falha ética grave.", points: 4 },
+                    { level: 3, text: "Peço ao aluno para substituir todas as imagens por desenhos feitos por ele, mesmo que perca qualidade técnica.", feedback: "Nível 3: Fuga ao Problema. Evitaste o uso indevido mas não ensinaste as regras de utilização legítima e citação.", points: 6 },
+                    { level: 4, text: "Explico a importância das licenças Creative Commons, do Fair Use (utilização legítima) e ensino a citar corretamente o autor.", feedback: "Nível 4: Defensor Ativo. Ensinaste os mecanismos legais que valorizam o trabalho original e permitem a partilha legal.", points: 8 },
+                    { level: 5, text: "Ensino a turma a procurar imagens de domínio público ou licenças CC, a atribuir créditos e a usar a citação de forma rigorosa.", feedback: "Nível 5: Guardião da Ética. Promoveste uma cultura de respeito pela criação intelectual e de rigor científico na tua comunidade.", points: 10 }
+                ]
+            },
+            {
+                id: 7,
+                title: "Dilema Utilitarista vs Deontológico",
+                context: "Descobres que o sistema de gestão escolar tem uma falha antiga. Podes reportar o erro à direção (o que causará o bloqueio temporário do sistema em época de avaliações, prejudicando todos) ou manter o silêncio.",
+                dilema: "Como resolves esta tensão ética clássica na cibersegurança?",
+                options: [
+                    { level: 1, text: "Não digo nada. Se ninguém descobriu até agora, o melhor é não criar problemas para mim nem para os meus colegas.", feedback: "Nível 1: Omissão de Risco. Manter o silêncio por conveniência egoísta é uma das maiores falhas na segurança da informação.", points: 2 },
+                    { level: 2, text: "Conto a um colega meu para vermos se a falha nos pode beneficiar de alguma forma antes de ser corrigida.", feedback: "Nível 2: Intenção Maliciosa. Considerar explorar uma falha de segurança para benefício próprio viola a deontologia profissional.", points: 4 },
+                    { level: 3, text: "Escrevo um e-mail anónimo para a direção e que eles resolvam o problema quando quiserem.", feedback: "Nível 3: Desresponsabilização. Reportaste, mas a falta de identificação impede um acompanhamento técnico eficaz do problema.", points: 6 },
+                    { level: 4, text: "Reporto formalmente a falha à TI de forma confidencial, sugerindo que a correção seja feita no fim de semana para minimizar os danos.", feedback: "Nível 4: Defensor Ativo. Equilibraste o dever moral de reportar (deontologia) com a minimização do impacto prático nos outros (utilitarismo).", points: 8 },
+                    { level: 5, text: "Sigo o protocolo de segurança, ajudo a desenhar uma solução temporária e ajudo a manter a confiança no ecossistema técnico.", feedback: "Nível 5: Guardião da Ética. Agiste como um pilar de integridade, coordenando a responsabilidade técnica e o respeito pelo funcionamento da escola.", points: 10 }
+                ]
+            },
+            {
+                id: 8,
+                title: "Controlo Parental vs Autonomia",
+                context: "Um encarregado de educação pede-te conselho sobre instalar uma aplicação que monitoriza todas as conversas do filho de 14 anos, grava o ecrã e bloqueia o telemóvel às 20h.",
+                dilema: "Que perspetiva ética deves transmitir sobre a autonomia e a segurança digital dos jovens?",
+                options: [
+                    { level: 1, text: "Aconselhar a instalar e usar sem o filho saber. Os pais têm direito a controlo absoluto sobre a vida dos filhos.", feedback: "Nível 1: Autoritarismo Invasivo. Monitorização oculta quebra permanentemente a confiança e impede o desenvolvimento de autonomia.", points: 2 },
+                    { level: 2, text: "Dizer que os jovens devem ter liberdade total e que os pais não devem interferir em nada na sua vida digital.", feedback: "Nível 2: Negligência Protetora. Deixar um jovem sem qualquer orientação ou limites num ciberespaço perigoso é um risco ético.", points: 4 },
+                    { level: 3, text: "Apoiar o bloqueio de horário, mas sugerir que a monitorização de mensagens privadas não seja ativada.", feedback: "Nível 3: Solução Parcial. Equilibraste alguns limites técnicos, mas sem focar na componente relacional e educacional.", points: 6 },
+                    { level: 4, text: "Sugerir que usem a aplicação de forma aberta e negociada com o jovem, promovendo o diálogo sobre os limites e perigos.", feedback: "Nível 4: Defensor Ativo. Defendeste o consentimento e a transparência familiar como base para uma educação digital saudável.", points: 8 },
+                    { level: 5, text: "Explicar que a literacia e a confiança são mais eficazes do que a vigilância. Encorajar a negociação de regras de uso responsável.", feedback: "Nível 5: Guardião da Ética. Focaste no desenvolvimento da agência humana e da responsabilidade própria do jovem perante a tecnologia.", points: 10 }
+                ]
+            },
+            {
+                id: 9,
+                title: "Algoritmos e Discriminação",
+                context: "A escola pondera usar uma IA para triagem automática de candidaturas a bolsas de estudo. Descobres que a IA rejeita sistematicamente alunos de determinadas origens geográficas por causa de dados de treino tendenciosos.",
+                dilema: "Qual é o teu dever ético perante este viés algorítmico?",
+                options: [
+                    { level: 1, text: "Confiar na decisão da IA. Os computadores são neutros e baseiam-se em estatísticas frias, logo a seleção deve estar correta.", feedback: "Nível 1: Cegueira Tecnológica. IAs herdam e amplificam preconceitos humanos históricos presentes nos dados de treino.", points: 2 },
+                    { level: 2, text: "Sugerir que se use o sistema na mesma para poupar tempo de trabalho aos professores, ignorando a falha.", feedback: "Nível 2: Cumplicidade Ética. Priorizaste a eficiência administrativa em detrimento da justiça e da igualdade de oportunidades.", points: 4 },
+                    { level: 3, text: "Reclamar informalmente com os colegas de trabalho sobre a injustiça da tecnologia sem apresentar soluções.", feedback: "Nível 3: Protesto Ineficaz. Identificaste a injustiça, mas a inação mantém os estudantes desfavorecidos em risco.", points: 6 },
+                    { level: 4, text: "Denunciar formalmente o enviesamento do algoritmo à direção e propor uma revisão humana obrigatória de todas as rejeições.", feedback: "Nível 4: Defensor Ativo. Agiste com base no princípio da transparência e da justiça, exigindo supervisão humana sobre decisões automáticas.", points: 8 },
+                    { level: 5, text: "Exigir a auditoria dos dados de treino do algoritmo, suspender o uso de decisões automáticas de triagem e defender a equidade.", feedback: "Nível 5: Guardião da Ética. Combateste o preconceito algorítmico de forma estrutural, garantindo que a tecnologia serve a justiça social.", points: 10 }
+                ]
+            },
+            {
+                id: 10,
+                title: "Cookies e Rastreamento",
+                context: "Ao navegar com os alunos em sites educativos para pesquisa, surge o aviso constante de aceitação de cookies.",
+                dilema: "Que boa prática ética deves incutir na utilização do ciberespaço?",
+                options: [
+                    { level: 1, text: "Dizer para clicarem sempre em 'Aceitar Todos' rapidamente para o aviso desaparecer e não atrasar a aula.", feedback: "Nível 1: Cedência por Conveniência. Permitir o rastreamento desnecessário viola a ciber-higiene e compromete a privacidade.", points: 2 },
+                    { level: 2, text: "Dizer para fecharem o site se o aviso aparecer, mesmo que o conteúdo seja muito importante para a aula.", feedback: "Nível 2: Solução Drástica. Impediste a aprendizagem em vez de ensinar a gerir as definições de privacidade.", points: 4 },
+                    { level: 3, text: "Explicar que os cookies são vírus perigosos criados para roubar todas as passwords do computador.", feedback: "Nível 3: Desinformação. Confundiste ficheiros de rastreamento com malware ativo, gerando medos infundados.", points: 6 },
+                    { level: 4, text: "Ensinar os alunos a clicar em 'Rejeitar não essenciais' ou 'Gerir Opções' para protegerem a sua pegada digital.", feedback: "Nível 4: Defensor Ativo. Ensinaste os alunos a assumir o controlo sobre a sua privacidade e a reduzir a exposição online.", points: 8 },
+                    { level: 5, text: "Explicar como funciona o ecossistema de dados publicitários, ensinar a limpar cookies e a rejeitar o rastreamento de terceiros.", feedback: "Nível 5: Guardião da Ética. Promoveste uma verdadeira literacia de dados, capacitando os alunos a navegar de forma soberana e ética.", points: 10 }
+                ]
+            }
+        ];
+
+        const App = () => {
+            const [gameState, setGameState] = useState('intro');
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [score, setScore] = useState(0);
+            const [lastFeedback, setLastFeedback] = useState(null);
+
+            const scenarios = useMemo(() => {
+                return scenariosData.map(s => ({
+                    ...s,
+                    options: shuffleArray(s.options)
+                }));
+            }, [gameState === 'intro']);
+
+            const handleDecision = (option) => {
+                setLastFeedback({ message: option.feedback, level: option.level, points: option.points });
+                setScore(prev => prev + option.points);
+                setGameState('feedback');
+            };
+
+            const getResult = (total) => {
+                const avg = total / scenariosData.length;
+                if (avg >= 9) return {
+                    label: "Guardião da Ciberética",
+                    desc: "Demonstras uma maturidade ética superior. Compreendes que a cibersegurança e as leis (como o RGPD) servem propósitos humanos elevados. Sabes orientar o uso de IA e tecnologias IoT de forma fidedigna e justa.",
+                    color: "text-purple-700", bg: "bg-purple-50"
+                };
+                if (avg >= 7) return {
+                    label: "Navegador Consciente",
+                    desc: "Tens boas bases de ética digital, respeitas os direitos de autor e compreendes o RGPD, mas por vezes cedes à conveniência ou a decisões formais simplistas.",
+                    color: "text-blue-700", bg: "bg-blue-50"
+                };
+                return {
+                    label: "Cumpridor Formal",
+                    desc: "Segues as regras apenas quando são obrigatórias, sem compreender a dimensão ética e o impacto humano das tecnologias emergentes como IA e IoT. Deves refletir sobre a responsabilidade social do teu papel digital.",
+                    color: "text-orange-700", bg: "bg-orange-50"
+                };
+            };
+
+            return (
+                <div className="min-h-screen p-4 flex flex-col items-center justify-center">
+                    <div className="max-w-4xl w-full bg-white rounded-[2rem] shadow-2xl border border-slate-200 overflow-hidden flex flex-col min-h-[650px] animate-fade-in">
+                        
+                        <div className="bg-slate-900 p-6 text-white flex justify-between items-center border-b-4 border-purple-500">
+                            <div className="flex items-center gap-4">
+                                <div className="p-2 bg-purple-500 rounded-xl shadow-lg"><Icon name="scale" size={32} /></div>
+                                <div>
+                                    <h1 className="text-xl font-black uppercase tracking-tight leading-none">Módulo 4</h1>
+                                    <p className="text-[10px] text-purple-400 font-bold uppercase tracking-widest mt-1">Ética na Cibersegurança</p>
+                                </div>
+                            </div>
+                            {gameState !== 'intro' && gameState !== 'final' && (
+                                <div className="bg-slate-800 px-5 py-2 rounded-2xl border border-slate-700 shadow-inner text-center">
+                                    <div className="text-[9px] uppercase text-purple-400 font-black">Progresso</div>
+                                    <div className="text-lg font-mono font-bold leading-none">{score} PTS</div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="p-8 flex-grow flex flex-col">
+                            {gameState === 'intro' && (
+                                <div className="flex-grow flex flex-col items-center justify-center space-y-8 text-center animate-fade-in">
+                                    <div className="p-12 bg-purple-50 rounded-[3rem] border-2 border-purple-100 relative">
+                                        <Icon name="landmark" size={80} className="text-purple-600" />
+                                        <div className="absolute -top-4 -right-4 bg-purple-500 text-white p-3 rounded-2xl shadow-lg rotate-12"><Icon name="shield-check" size={24}/></div>
+                                    </div>
+                                    <div className="space-y-4 max-w-xl">
+                                        <h2 className="text-4xl font-black text-slate-800 tracking-tighter uppercase italic">O Julgamento Digital</h2>
+                                        <p className="text-slate-500 text-lg leading-relaxed">As decisões certas no ciberespaço vão além da tecnologia. Avalia a tua maturidade ética através de {scenariosData.length} cenários e dilemas escolares reais.</p>
+                                    </div>
+                                    <button onClick={() => { setScore(0); setCurrentIdx(0); setGameState('scenario'); }} className="px-12 py-5 bg-purple-600 hover:bg-purple-700 text-white rounded-[2rem] font-black text-xl shadow-xl transition-all active:scale-95 flex items-center gap-4">
+                                        Iniciar Julgamento <Icon name="play" size={24} />
+                                    </button>
+                                </div>
+                            )}
+
+                            {gameState === 'scenario' && (
+                                <div className="space-y-6 animate-fade-in h-full flex flex-col">
+                                    <div className="flex items-center gap-2 px-4 py-1.5 bg-slate-100 text-slate-500 rounded-full text-[10px] font-black uppercase w-fit">
+                                        Dilema {currentIdx + 1} de {scenarios.length}
+                                    </div>
+                                    <h2 className="text-3xl font-black text-slate-800 leading-tight border-l-[12px] border-purple-500 pl-6">{scenarios[currentIdx].title}</h2>
+                                    <div className="p-6 bg-slate-50 rounded-[2rem] border-2 border-slate-100 text-slate-600 italic text-lg shadow-inner">
+                                        "{scenarios[currentIdx].context}"
+                                    </div>
+                                    <div className="grid gap-3 flex-grow">
+                                        {scenarios[currentIdx].options.map((opt, i) => (
+                                            <button key={i} onClick={() => handleDecision(opt)} className="w-full p-4 text-left border-2 border-slate-100 hover:border-purple-500 hover:bg-purple-50 rounded-[1.5rem] transition-all flex items-center gap-4 group">
+                                                <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-400 font-black flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white shrink-0 transition-colors">{i + 1}</div>
+                                                <span className="text-slate-700 font-bold leading-tight">{opt.text}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {gameState === 'feedback' && lastFeedback && (
+                                <div className="flex-grow flex flex-col items-center justify-center space-y-8 text-center animate-fade-in max-w-2xl mx-auto">
+                                    <div className={`p-10 rounded-full shadow-2xl ${lastFeedback.level >= 4 ? 'bg-purple-100 text-purple-600' : 'bg-orange-100 text-orange-600'}`}>
+                                        <Icon name={lastFeedback.level >= 4 ? "shield" : "alert-triangle"} size={80} />
+                                    </div>
+                                    <div className="bg-white border-4 border-slate-900 p-8 rounded-[2.5rem] shadow-[10px_10px_0px_0px_rgba(0,0,0,0.05)] italic text-xl font-bold text-slate-800">
+                                        "{lastFeedback.message}"
+                                    </div>
+                                    <button onClick={() => currentIdx < scenarios.length - 1 ? (setCurrentIdx(c => c+1), setGameState('scenario')) : setGameState('final')} className="px-12 py-5 bg-slate-900 text-white rounded-full font-black text-lg flex items-center gap-3 hover:bg-purple-700 transition-colors">
+                                        Próximo Dilema <Icon name="arrow-right" size={24} />
+                                    </button>
+                                </div>
+                            )}
+
+                            {gameState === 'final' && (
+                                <div className="space-y-6 animate-fade-in text-center flex-grow flex flex-col justify-center">
+                                    <h2 className="text-5xl font-black text-slate-800 uppercase italic tracking-tighter">Missão Concluída!</h2>
+                                    {(() => {
+                                        const res = getResult(score);
+                                        return (
+                                            <div className={`p-10 rounded-[3rem] border-4 border-slate-900 ${res.bg} space-y-6 shadow-2xl relative overflow-hidden`}>
+                                                <div className="absolute top-0 right-0 p-4 opacity-10"><Icon name="award" size={150} /></div>
+                                                <div className="relative z-10">
+                                                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-2">Perfil Identificado</p>
+                                                    <h3 className={`text-4xl font-black ${res.color} uppercase mb-4`}>{res.label}</h3>
+                                                    <p className="text-xl text-slate-700 font-semibold leading-relaxed max-w-2xl mx-auto">{res.desc}</p>
+                                                </div>
+                                                <div className="pt-6 flex justify-center items-center gap-8 border-t border-slate-200">
+                                                    <div>
+                                                        <div className="text-[10px] font-black text-slate-400 uppercase">Pontuação Final</div>
+                                                        <div className="text-5xl font-black text-slate-900">{score}</div>
+                                                    </div>
+                                                    <div className="h-16 w-px bg-slate-200"></div>
+                                                    <div className="text-left">
+                                                        <div className="text-[10px] font-black text-slate-400 uppercase">Módulo</div>
+                                                        <div className="text-xl font-black text-slate-700 leading-none mt-1">Ciberética & Legislação</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
+                                    <button onClick={() => setGameState('intro')} className="mt-8 px-10 py-4 bg-slate-100 hover:bg-slate-200 rounded-full font-black text-slate-500 text-xs tracking-widest uppercase transition-all">Reiniciar Experiência</button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
